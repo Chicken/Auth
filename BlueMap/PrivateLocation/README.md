@@ -3,6 +3,11 @@
 Only shows the currently logged in player on the map.
 Prevents seeing other players.
 
+SSE passthrough is currently not supported and for security reasons
+it should be blocked with `sse-enabled: false` in BlueMap's `webserver.conf`
+or `live-player-markers: false` in `plugin.conf`
+or in nginx as in the examples down below.
+
 ## Configuration
 
 The only configuration is `ip` and `port`, which are the same as with the main projects in this repository.
@@ -29,6 +34,10 @@ In Nginx, route each map's `players.json` to the instance on the server that own
 Replace the single-server location block with one block per server:
 
 ```nginx
+  location ~ ^/maps/[^/]+/live/sse {
+    return 404;
+  }
+
   # Server A maps
   location ~ ^/maps/(server-a-map-1|server-a-map-2)/live/players.json {
     proxy_pass http://127.0.0.1:8500/players/$1;
@@ -46,6 +55,10 @@ See [the BlueMap Integration example Nginx configuration](https://github.com/Chi
 And add the following in your application layer next to the Integration configuration:
 
 ```nginx
+  location ~ ^/maps/[^/]+/live/sse {
+    return 404;
+  }
+
   location ~ ^/maps/([^/]*)/live/players.json {
     proxy_pass http://127.0.0.1:8500/players/$1;
   }
